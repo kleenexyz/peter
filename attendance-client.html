@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR 出勤系統 - 打卡客戶端</title>
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline'; connect-src 'self' https:;">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .form-section h2 {
+            font-size: 16px;
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-section h2::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #667eea;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .button-group.full {
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(2px);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+            box-shadow: 0 8px 20px rgba(72, 187, 120, 0.3);
+        }
+
+        .btn-success:active {
+            transform: translateY(2px);
+        }
+
+        .btn-success:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #dd6b20;
+            box-shadow: 0 8px 20px rgba(237, 137, 54, 0.3);
+        }
+
+        .btn-warning:active {
+            transform: translateY(2px);
+        }
+
+        .btn-warning:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+            box-shadow: 0 8px 20px rgba(245, 101, 101, 0.3);
+        }
+
+        .btn-secondary {
+            background: #718096;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+            box-shadow: 0 8px 20px rgba(113, 128, 150, 0.3);
+        }
+
+        .status-box {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .status-box h3 {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .status-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .status-value.success {
+            color: #48bb78;
+        }
+
+        .status-value.error {
+            color: #f56565;
+        }
+
+        .log-box {
+            background: #1a202c;
+            border: 1px solid #2d3748;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            color: #e2e8f0;
+        }
+
+        .log-item {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-left: 3px solid #667eea;
+            padding-left: 10px;
+        }
+
+        .log-item.info {
+            border-left-color: #667eea;
+            color: #a0aec0;
+        }
+
+        .log-item.success {
+            border-left-color: #48bb78;
+            color: #68d391;
+        }
+
+        .log-item.error {
+            border-left-color: #f56565;
+            color: #fc8181;
+        }
+
+        .log-item.warn {
+            border-left-color: #ed8936;
+            color: #fbd38d;
+        }
+
+        .timestamp {
+            color: #718096;
+            font-size: 11px;
+            margin-right: 10px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 15px;
+        }
+
+        .info-card h4 {
+            color: #667eea;
+            font-size: 12px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-card p {
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: bounce 1.4s infinite;
+            margin-right: 5px;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                opacity: 0;
+                transform: scale(0);
+            }
+
+            40% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, .3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+            color: #1e40af;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            color: #166534;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            color: #92400e;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e0e0e0, transparent);
+            margin: 30px 0;
+        }
+
+        /* ===== 位置設定新樣式 ===== */
+        .toggle-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 9px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #f7fafc;
+            color: #555;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn-active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .toggle-btn:hover:not(.toggle-btn-active) {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .btn-icon {
+            flex: none;
+            padding: 10px 14px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .history-preview {
+            background: #f0f4ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .preview-row {
+            display: flex;
+            gap: 8px;
+            padding: 3px 0;
+        }
+
+        .preview-label {
+            color: #667eea;
+            font-weight: 600;
+            min-width: 40px;
+        }
+
+        input[readonly] {
+            background: #f7fafc !important;
+            color: #555 !important;
+            cursor: not-allowed !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🕐 HR 出勤系統</h1>
+        <p class="subtitle">打卡客戶端 v1.0</p>
+
+        <div id="alertBox" class="alert"></div>
+
+        <!-- 登入區域 -->
+        <div class="form-section">
+            <h2>登入</h2>
+            <div class="form-group">
+                <label for="apiUrl">API 伺服器地址 *</label>
+                <input type="text" id="apiUrl"
+                    placeholder="例如：https://hroa-apis-dot-project-newagent1-prod-product.as.r.appspot.com"
+                    value="https://hroa-apis-dot-project-newagent1-prod-product.as.r.appspot.com">
+            </div>
+            <div class="form-group">
+                <label for="userId">使用者 ID（工號）*</label>
+                <input type="text" id="userId" placeholder="輸入工號">
+            </div>
+            <div class="form-group">
+                <label for="password">密碼 *</label>
+                <input type="password" id="password" placeholder="輸入密碼">
+            </div>
+            <button class="btn-primary" onclick="handleLogin()" id="loginBtn">
+                登入
+            </button>
+
+            <div id="loginStatus" class="status-box" style="display: none; margin-top: 20px;">
+                <div class="status-item">
+                    <span class="status-label">登入狀態：</span>
+                    <span class="status-value" id="loginStatusText">未登入</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">使用者名稱：</span>
+                    <span class="status-value" id="userNameDisplay">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">使用者 UUID：</span>
+                    <span class="status-value" id="userUuidDisplay">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Token：</span>
+                    <span class="status-value" id="tokenDisplay"
+                        style="word-break: break-all; font-size: 11px;">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 位置設定區域 -->
+        <div class="form-section">
+            <h2>位置設定</h2>
+
+            <!-- 經緯度來源切換 -->
+            <div class="form-group">
+                <label>經緯度來源</label>
+                <div class="toggle-group">
+                    <button type="button" id="toggleHistoryBtn" class="toggle-btn toggle-btn-active"
+                        onclick="switchLocationMode('history')">
+                        📋 從歷史紀錄選擇
+                    </button>
+                    <button type="button" id="toggleManualBtn" class="toggle-btn"
+                        onclick="switchLocationMode('manual')">
+                        ✏️ 手動輸入
+                    </button>
+                </div>
+            </div>
+
+            <!-- 歷史紀錄選單模式 -->
+            <div id="locationHistoryMode">
+                <div class="form-group">
+                    <label for="locationHistorySelect">選擇歷史位置</label>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <select id="locationHistorySelect" onchange="applyHistoryLocation()" style="flex:1;">
+                            <option value="">— 請先登入後載入歷史位置 —</option>
+                        </select>
+                        <button type="button" class="btn-secondary btn-icon" onclick="loadLocationHistory()"
+                            title="重新載入">
+                            🔄
+                        </button>
+                    </div>
+                </div>
+                <div id="historyPreview" class="history-preview" style="display:none;">
+                    <div class="preview-row"><span class="preview-label">緯度：</span><span id="previewLat">-</span></div>
+                    <div class="preview-row"><span class="preview-label">經度：</span><span id="previewLng">-</span></div>
+                    <div class="preview-row"><span class="preview-label">地址：</span><span id="previewAddress">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 手動輸入模式 -->
+            <div id="locationManualMode" style="display:none;">
+                <div class="form-group">
+                    <label for="locationLatManual">緯度</label>
+                    <input type="text" id="locationLatManual" placeholder="例如：25.0443" value="25.0443"
+                        oninput="clearManualAddress()">
+                </div>
+                <div class="form-group">
+                    <label for="locationLngManual">經度</label>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="text" id="locationLngManual" placeholder="例如：121.5318" value="121.5318"
+                            style="flex:1;" oninput="clearManualAddress()">
+                        <button type="button" class="btn-primary btn-icon" onclick="refreshManualAddress()"
+                            title="根據經緯度刷新地址" id="refreshAddrBtn">
+                            🔍 刷新地址
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 地址（唯讀，統一顯示） -->
+            <div class="form-group">
+                <label for="locationAddress">地址（自動帶入）</label>
+                <input type="text" id="locationAddress" placeholder="選擇歷史位置或手動輸入後刷新" value="台北市中山區民權東路" readonly
+                    style="background:#f7fafc; color:#555; cursor:not-allowed;">
+            </div>
+
+            <!-- 隱藏欄位：實際使用的 lat / lng -->
+            <input type="hidden" id="locationLat" value="25.0443">
+            <input type="hidden" id="locationLng" value="121.5318">
+        </div>
+
+        <!-- 打卡區域 -->
+        <div class="form-section">
+            <h2>執行打卡</h2>
+
+            <div class="status-box">
+                <h3>⚙️ 目前狀態</h3>
+                <div class="status-item">
+                    <span class="status-label">登入狀態：</span>
+                    <span class="status-value" id="currentLoginStatus">未登入</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">當前時間：</span>
+                    <span class="status-value" id="currentTime">-</span>
+                </div>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h4>上班打卡</h4>
+                        <p id="checkinStatus">未執行</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>下班打卡</h4>
+                        <p id="checkoutStatus">未執行</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group full">
+                <button class="btn-success" onclick="handleCheckIn()" id="checkInBtn" disabled>
+                    ✓ 上班打卡
+                </button>
+                <button class="btn-warning" onclick="handleCheckOut()" id="checkOutBtn" disabled>
+                    ✓ 下班打卡
+                </button>
+            </div>
+        </div>
+
+        <!-- 日誌區域 -->
+        <div class="form-section">
+            <h2>執行日誌</h2>
+            <button class="btn-secondary" onclick="clearLogs()" style="width: 100%; margin-bottom: 10px;">
+                清除日誌
+            </button>
+            <div class="log-box" id="logBox">
+                <div class="log-item info">
+                    <span class="timestamp">00:00:00</span>
+                    系統已就緒，請登入
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 全域變數 ====================
+        let globalState = {
+            token: '',
+            userId: '',
+            userUuid: '',
+            lastName: '',
+            group: '',
+            division: '',
+            department: '',
+            isLoggedIn: false,
+            lastCheckIn: null,
+            lastCheckOut: null,
+        };
+
+        // ==================== 工具函數 ====================
+
+        function formatTime(date) {
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${hours}:${minutes}:${seconds}`;
+        }
+
+        function formatDateTime(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day} ${formatTime(date)}`;
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert show alert-${type}`;
+            setTimeout(() => {
+                alertBox.classList.remove('show');
+            }, 5000);
+        }
+
+        function log(message, type = 'info') {
+            const logBox = document.getElementById('logBox');
+            const logItem = document.createElement('div');
+            logItem.className = `log-item ${type}`;
+            const now = new Date();
+            logItem.innerHTML = `<span class="timestamp">${formatTime(now)}</span>${message}`;
+            logBox.appendChild(logItem);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function clearLogs() {
+            const logBox = document.getElementById('logBox');
+            logBox.innerHTML = '';
+            log('日誌已清除', 'info');
+        }
+
+        function updateCurrentTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = formatDateTime(now);
+        }
+
+        function setButtonLoading(buttonId, isLoading) {
+            const btn = document.getElementById(buttonId);
+            if (isLoading) {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="spinner"></span>處理中...`;
+            } else {
+                btn.disabled = globalState.isLoggedIn;
+                btn.innerHTML = btn.id === 'loginBtn' ? '登入' :
+                    btn.id === 'checkInBtn' ? '✓ 上班打卡' :
+                        btn.id === 'checkOutBtn' ? '✓ 下班打卡' : '按鈕';
+            }
+        }
+
+        // ==================== API 請求函數 ====================
+        /**
+         * 取得地理地址函式
+         * 使用 Google Maps Geocoding API 將經緯度座標轉換為可讀的地址字串
+         * @param {number} lat - 緯度
+         * @param {number} lng - 經度
+         * @returns {Promise<string>} 返回格式化後的地址字串
+         */
+        async function getGeoAddress(lat, lng) {
+            const geoKey = "AIzaSyCg5Sqnpz3tBtGoFZaqWyis_u7Pf7q_jvA";
+            const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${geoKey}&language=en`;
+            console.log(geocodeUrl);
+
+            // 呼叫 Google Maps API 進行反向地理編碼
+            const geo_res = await fetch(geocodeUrl, {});
+            const geo_data = await geo_res.json();
+            console.log('geo_data: ', geo_data);
+
+            // 從回應中取得第一個結果的格式化地址
+            const geo_object = geo_data?.results?.[0] || {};
+            return geo_object.formatted_address;
+        }
+
+        async function makeRequest(url, params = {}, method = 'POST', token = '') {
+            try {
+                const headerUrl = 'https://hr.financialsst.net'
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'referer': headerUrl,
+                    'origin': new URL(headerUrl).origin,
+                    'x-client-host': new URL(headerUrl).origin,
+                    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                };
+
+                if (token && token.length > 2) {
+                    headers['x-access-token'] = token;
+                }
+
+                let fetchUrl = url;
+                const fetchOption = {
+                    method,
+                    headers,
+                };
+
+                if (method === 'GET') {
+                    const queryString = Object.keys(params)
+                        .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`)
+                        .join('&');
+                    if (queryString) fetchUrl += `?${queryString}`;
+                } else {
+                    fetchOption.body = JSON.stringify(params);
+                }
+
+                log(`發送 ${method} 請求到：${fetchUrl}`, 'info');
+
+                const response = await fetch(fetchUrl, fetchOption);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                log(`收到回應：${JSON.stringify(data).substring(0, 200)}...`, 'info');
+                return data;
+            } catch (error) {
+                log(`請求失敗：${error.message}`, 'error');
+                throw error;
+            }
+        }
+
+        function getRandomOffset() {
+            return (Math.random() - 0.5) * 0.0000002;
+        }
+
+        function buildLocationParams() {
+            // 若手動模式，先把手動輸入的值同步到隱藏欄位
+            if (locationMode === 'manual') {
+                const manualLat = parseFloat(document.getElementById('locationLatManual').value);
+                const manualLng = parseFloat(document.getElementById('locationLngManual').value);
+                if (!isNaN(manualLat)) document.getElementById('locationLat').value = manualLat;
+                if (!isNaN(manualLng)) document.getElementById('locationLng').value = manualLng;
+            }
+            const baseLat = parseFloat(document.getElementById('locationLat').value) || 25.0443;
+            const baseLng = parseFloat(document.getElementById('locationLng').value) || 121.5318;
+            const address = document.getElementById('locationAddress').value || '台北市中山區民權東路';
+
+            const randomLat = (baseLat + getRandomOffset()).toFixed(14);
+            const randomLng = (baseLng + getRandomOffset()).toFixed(14);
+
+            return {
+                lat: parseFloat(randomLat),
+                lng: parseFloat(randomLng),
+                address: address,
+            };
+        }
+
+        // ==================== 位置設定邏輯 ====================
+
+        let locationMode = 'history'; // 'history' | 'manual'
+
+        function switchLocationMode(mode) {
+            locationMode = mode;
+            if (mode === 'history') {
+                document.getElementById('locationHistoryMode').style.display = '';
+                document.getElementById('locationManualMode').style.display = 'none';
+                document.getElementById('toggleHistoryBtn').classList.add('toggle-btn-active');
+                document.getElementById('toggleManualBtn').classList.remove('toggle-btn-active');
+            } else {
+                document.getElementById('locationHistoryMode').style.display = 'none';
+                document.getElementById('locationManualMode').style.display = '';
+                document.getElementById('toggleHistoryBtn').classList.remove('toggle-btn-active');
+                document.getElementById('toggleManualBtn').classList.add('toggle-btn-active');
+                // 同步手動欄位的初始值
+                document.getElementById('locationLatManual').value = document.getElementById('locationLat').value;
+                document.getElementById('locationLngManual').value = document.getElementById('locationLng').value;
+            }
+        }
+
+        async function loadLocationHistory() {
+            if (!globalState.isLoggedIn) {
+                showAlert('請先登入才能載入歷史位置', 'error');
+                return;
+            }
+
+            const select = document.getElementById('locationHistorySelect');
+            select.innerHTML = '<option value="">載入中...</option>';
+            select.disabled = true;
+
+            try {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const todayStr = `${year}-${month}-${day}`;
+                const apiUrl = document.getElementById('apiUrl').value.trim();
+                const url = `${apiUrl}/management/attendanceinfo/user?staffCode=${globalState.userId}&year=${year}&month=${month}`;
+
+                log(`載入歷史位置資料：${url}`, 'info');
+
+                const data = await makeRequest(url, {}, 'GET', globalState.token);
+
+                if (!data || data.code !== '00' || !Array.isArray(data.sendpacket)) {
+                    throw new Error('API 回應格式錯誤或無資料');
+                }
+                // 檢查當天是否有打卡記錄
+                const todayRecord = data.sendpacket.find(r => {
+                    return r.date && r.date.startsWith(todayStr);
+                });
+                if (todayRecord) {
+                    log(`🔍 發現當天打卡記錄`, 'info');
+                    
+                    // 更新上班打卡狀態
+                    if (todayRecord.startTime) {
+                        globalState.lastCheckIn = new Date(`${todayRecord.date}T${todayRecord.startTime}`);
+                        document.getElementById('checkinStatus').textContent = `✓ 已完成 (${todayRecord.date} ${todayRecord.startTime})`;
+                        document.getElementById('checkinStatus').classList.add('success');
+                        log(`✓ 已打上班卡：${todayRecord.date} ${todayRecord.startTime}`, 'success');
+                    }
+                    
+                    // 更新下班打卡狀態
+                    if (todayRecord.endTime) {
+                        globalState.lastCheckOut = new Date(`${todayRecord.endDate || todayRecord.date}T${todayRecord.endTime}`);
+                        document.getElementById('checkoutStatus').textContent = `✓ 已完成 (${todayRecord.endDate || todayRecord.date} ${todayRecord.endTime})`;
+                        document.getElementById('checkoutStatus').classList.add('success');
+                        log(`✓ 已打下班卡：${todayRecord.endDate || todayRecord.date} ${todayRecord.endTime}`, 'success');
+                    }
+                }
+
+                // 取最新5筆（有 startLocation 的）
+                const records = data.sendpacket
+                    .filter(r => r.startLocation && r.startLocation.lat)
+                    .slice(-5)
+                    .reverse();
+
+                if (records.length === 0) {
+                    select.innerHTML = '<option value="">— 無歷史位置資料 —</option>';
+                    select.disabled = false;
+                    return;
+                }
+
+                select.innerHTML = '<option value="">— 請選擇歷史位置 —</option>';
+                records.forEach((rec, idx) => {
+                    const loc = rec.startLocation;
+                    const label = `${rec.date} | ${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)} | ${loc.address.substring(0, 30)}...`;
+                    const opt = document.createElement('option');
+                    opt.value = JSON.stringify({ lat: loc.lat, lng: loc.lng, address: loc.address });
+                    opt.textContent = label;
+                    select.appendChild(opt);
+                });
+
+                // 也加入 endLocation（最新5筆）
+                const endRecords = data.sendpacket
+                    .filter(r => r.endLocation && r.endLocation.lat)
+                    .slice(-5)
+                    .reverse();
+                if (endRecords.length > 0) {
+                    const divider = document.createElement('option');
+                    divider.disabled = true;
+                    divider.textContent = '── 下班打卡位置 ──';
+                    select.appendChild(divider);
+                    endRecords.forEach(rec => {
+                        const loc = rec.endLocation;
+                        const label = `${rec.endDate || rec.date} [下] | ${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)} | ${loc.address.substring(0, 25)}...`;
+                        const opt = document.createElement('option');
+                        opt.value = JSON.stringify({ lat: loc.lat, lng: loc.lng, address: loc.address });
+                        opt.textContent = label;
+                        select.appendChild(opt);
+                    });
+                }
+
+                select.disabled = false;
+                log(`✓ 已載入 ${records.length} 筆歷史位置`, 'success');
+            } catch (err) {
+                select.innerHTML = '<option value="">— 載入失敗，請重試 —</option>';
+                select.disabled = false;
+                log(`歷史位置載入失敗：${err.message}`, 'error');
+                showAlert(`歷史位置載入失敗：${err.message}`, 'error');
+            }
+        }
+
+        function applyHistoryLocation() {
+            const select = document.getElementById('locationHistorySelect');
+            const val = select.value;
+            if (!val) {
+                document.getElementById('historyPreview').style.display = 'none';
+                return;
+            }
+            try {
+                const loc = JSON.parse(val);
+                document.getElementById('locationLat').value = loc.lat;
+                document.getElementById('locationLng').value = loc.lng;
+                document.getElementById('locationAddress').value = loc.address;
+
+                document.getElementById('previewLat').textContent = loc.lat;
+                document.getElementById('previewLng').textContent = loc.lng;
+                document.getElementById('previewAddress').textContent = loc.address;
+                document.getElementById('historyPreview').style.display = '';
+                log(`✓ 已套用歷史位置：${loc.address}`, 'success');
+            } catch (e) {
+                log('套用歷史位置失敗', 'error');
+            }
+        }
+
+        function clearManualAddress() {
+            // 手動修改經緯度時清空地址，提示需要重新刷新
+            document.getElementById('locationAddress').value = '';
+        }
+
+        async function refreshManualAddress() {
+            const lat = parseFloat(document.getElementById('locationLatManual').value);
+            const lng = parseFloat(document.getElementById('locationLngManual').value);
+
+            if (isNaN(lat) || isNaN(lng)) {
+                showAlert('請先輸入有效的緯度和經度', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('refreshAddrBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ 查詢中...';
+            log(`查詢地址：lat=${lat}, lng=${lng}`, 'info');
+
+            try {
+                const address = await getGeoAddress(lat, lng);
+                if (address) {
+                    document.getElementById('locationAddress').value = address;
+                    document.getElementById('locationLat').value = lat;
+                    document.getElementById('locationLng').value = lng;
+                    log(`✓ 地址已刷新：${address}`, 'success');
+                    showAlert('地址刷新成功！', 'success');
+                } else {
+                    showAlert('無法取得地址，請確認經緯度是否正確', 'error');
+                    log('地址查詢無結果', 'warn');
+                }
+            } catch (err) {
+                log(`地址查詢失敗：${err.message}`, 'error');
+                showAlert(`地址刷新失敗：${err.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔍 刷新地址';
+            }
+        }
+
+        // ==================== 登入邏輯 ====================
+
+        async function handleLogin() {
+            const apiUrl = document.getElementById('apiUrl').value.trim();
+            const userId = document.getElementById('userId').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!apiUrl || !userId || !password) {
+                showAlert('請填入所有必填欄位', 'error');
+                log('登入失敗：缺少必填欄位', 'error');
+                return;
+            }
+
+            setButtonLoading('loginBtn', true);
+            log('開始登入流程...', 'info');
+
+            try {
+                const loginUrl = `${apiUrl}/manager/login`;
+                const response = await makeRequest(loginUrl, {
+                    id: userId,
+                    password: password,
+                    displayLoading: true,
+                });
+
+                if (response && response.myinfo) {
+                    globalState.token = response.myinfo.token || response.token || '';
+                    globalState.userId = userId;
+                    globalState.userUuid = response.myinfo.uuid || '';
+                    globalState.lastName = response.myinfo.last_name || '';
+                    globalState.group = response.myinfo.group || '';
+                    globalState.division = response.myinfo.division || '';
+                    globalState.department = response.myinfo.department || '';
+                    globalState.isLoggedIn = true;
+
+                    log(`✓ 登入成功，歡迎 ${globalState.lastName}`, 'success');
+                    showAlert(`登入成功，歡迎 ${globalState.lastName}!`, 'success');
+
+                    // 更新登入狀態顯示
+                    document.getElementById('loginStatus').style.display = 'block';
+                    document.getElementById('loginStatusText').textContent = '已登入';
+                    document.getElementById('loginStatusText').classList.add('success');
+                    document.getElementById('userNameDisplay').textContent = globalState.lastName;
+                    document.getElementById('userUuidDisplay').textContent = globalState.userUuid;
+                    document.getElementById('tokenDisplay').textContent = globalState.token;
+
+                    document.getElementById('currentLoginStatus').textContent = `已登入 (${globalState.lastName})`;
+                    document.getElementById('currentLoginStatus').classList.add('success');
+
+                    // 啟用打卡按鈕
+                    document.getElementById('checkInBtn').disabled = false;
+                    document.getElementById('checkOutBtn').disabled = false;
+
+                    // 禁用登入按鈕
+                    document.getElementById('loginBtn').disabled = true;
+
+                    // 登入後自動載入歷史位置
+                    loadLocationHistory();
+                } else {
+                    log(`登入失敗：回應格式無效或帳號密碼錯誤`, 'error');
+                    showAlert('登入失敗：帳號或密碼錯誤', 'error');
+                }
+            } catch (error) {
+                log(`登入異常：${error.message}`, 'error');
+                showAlert(`登入失敗：${error.message}`, 'error');
+            } finally {
+                setButtonLoading('loginBtn', false);
+            }
+        }
+
+        // ==================== 打卡邏輯 ====================
+
+        async function handleCheckIn() {
+            if (!globalState.isLoggedIn) {
+                showAlert('請先登入', 'error');
+                return;
+            }
+
+            setButtonLoading('checkInBtn', true);
+            log('開始執行上班打卡...', 'info');
+
+            try {
+                const apiUrl = document.getElementById('apiUrl').value.trim();
+                const checkInUrl = `${apiUrl}/dashboard/attendance/item/add`;
+                const locationParams = buildLocationParams();
+
+                const params = {
+                    type: 'start',
+                    location: locationParams,
+                    displayLoading: true,
+                };
+
+                log(`上班打卡參數：${JSON.stringify(params)}`, 'info');
+
+                const response = await makeRequest(checkInUrl, params, 'POST', globalState.token);
+
+                if (response && !response.error && response.success !== false) {
+                    globalState.lastCheckIn = new Date();
+                    document.getElementById('checkinStatus').textContent = `✓ 已完成 (${formatDateTime(globalState.lastCheckIn)})`;
+                    document.getElementById('checkinStatus').classList.add('success');
+                    log(`✓ 上班打卡成功`, 'success');
+                    showAlert('上班打卡成功！', 'success');
+                } else {
+                    log(`上班打卡失敗：${JSON.stringify(response)}`, 'error');
+                    showAlert('上班打卡失敗', 'error');
+                }
+            } catch (error) {
+                log(`上班打卡異常：${error.message}`, 'error');
+                showAlert(`上班打卡失敗：${error.message}`, 'error');
+            } finally {
+                setButtonLoading('checkInBtn', false);
+            }
+        }
+
+        async function handleCheckOut() {
+            if (!globalState.isLoggedIn) {
+                showAlert('請先登入', 'error');
+                return;
+            }
+
+            setButtonLoading('checkOutBtn', true);
+            log('開始執行下班打卡...', 'info');
+
+            try {
+                const apiUrl = document.getElementById('apiUrl').value.trim();
+                const checkOutUrl = `${apiUrl}/dashboard/attendance/item/add`;
+                const locationParams = buildLocationParams();
+
+                const params = {
+                    type: 'end',
+                    location: locationParams,
+                    displayLoading: true,
+                };
+
+                log(`下班打卡參數：${JSON.stringify(params)}`, 'info');
+
+                const response = await makeRequest(checkOutUrl, params, 'POST', globalState.token);
+
+                if (response && !response.error && response.success !== false) {
+                    globalState.lastCheckOut = new Date();
+                    document.getElementById('checkoutStatus').textContent = `✓ 已完成 (${formatDateTime(globalState.lastCheckOut)})`;
+                    document.getElementById('checkoutStatus').classList.add('success');
+                    log(`✓ 下班打卡成功`, 'success');
+                    showAlert('下班打卡成功！', 'success');
+                } else {
+                    log(`下班打卡失敗：${JSON.stringify(response)}`, 'error');
+                    showAlert('下班打卡失敗', 'error');
+                }
+            } catch (error) {
+                log(`下班打卡異常：${error.message}`, 'error');
+                showAlert(`下班打卡失敗：${error.message}`, 'error');
+            } finally {
+                setButtonLoading('checkOutBtn', false);
+            }
+        }
+
+        // ==================== 初始化 ====================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            log('系統已就緒，請登入開始使用', 'info');
+        });
+
+        // 讓回車鍵在輸入框中觸發登入
+        document.getElementById('password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleLogin();
+            }
+        });
+    </script>
+</body>
+
+</html>
